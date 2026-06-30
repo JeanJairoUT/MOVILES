@@ -6,20 +6,25 @@ import axios from 'axios';
 
 export default function HomeScreen({ user, navigation }) {
   const [incidencias, setIncidencias] = useState([]);
-  
+
   // ESTADOS PARA EL MENÚ DE SOPORTE (MODAL)
   const [modalVisible, setModalVisible] = useState(false);
   const [ticketSeleccionado, setTicketSeleccionado] = useState(null);
 
   const fetchIncidencias = async () => {
     try {
-      let url = `http://10.0.2.2:3000/api/incidencias/${user.id}`; // Cambia por tu IP si es necesario
+      let url = `http://10.0.2.2:3000/api/incidencias/${user.id}`;
+
       if (user.rol === 'Soporte') {
-        url = 'http://10.0.2.2:3000/api/incidencias-todas';
+        // 🚀 Le pasamos su ID de usuario al backend para que solo devuelva SUS asignados
+        url = `http://10.0.2.2:3000/api/incidencias-todas?tecnico_id=${user.id}`;
       }
+
       const res = await axios.get(url);
       setIncidencias(res.data);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error("Error filtrando tickets asignados:", e);
+    }
   };
 
   useFocusEffect(useCallback(() => { fetchIncidencias(); }, []));
@@ -36,18 +41,13 @@ export default function HomeScreen({ user, navigation }) {
   };
 
   const handleTicketPress = (item) => {
-    if (user.rol !== 'Soporte') {
-      Alert.alert(`Detalles del ${item.ticket_id}`, `${item.titulo}\n\nEstado actual: ${item.estado || 'Pendiente'}`);
-      return;
-    }
-    // Si es Soporte, abrimos nuestro Menú Modal personalizado
-    setTicketSeleccionado(item);
-    setModalVisible(true);
+    // 🚀 Mandamos al usuario directo a la pantalla de detalles y le pasamos el ticket seleccionado
+    navigation.navigate('TicketDetail', { ticket: item });
   };
 
   // Colores para tus 5 estados
   const getStatusColor = (estado) => {
-    switch(estado) {
+    switch (estado) {
       case 'Pendiente': return '#F59E0B'; // Naranja
       case 'Asignado': return '#8B5CF6';  // Morado
       case 'En curso': return '#3B82F6';  // Azul
@@ -65,26 +65,26 @@ export default function HomeScreen({ user, navigation }) {
         </Text>
       </View>
 
-      <FlatList 
+      <FlatList
         data={incidencias}
         keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <TouchableOpacity 
-            style={styles.card} 
-            activeOpacity={user.rol === 'Soporte' ? 0.7 : 0.9} 
+          <TouchableOpacity
+            style={styles.card}
+            activeOpacity={user.rol === 'Soporte' ? 0.7 : 0.9}
             onPress={() => handleTicketPress(item)}
           >
             <View style={styles.cardTop}>
               <Text style={styles.cardTitle} numberOfLines={1}>{item.titulo}</Text>
               <Text style={styles.ticketId}>{item.ticket_id}</Text>
             </View>
-            
+
             <View style={styles.cardBottom}>
               <View style={[styles.badge, { backgroundColor: getStatusColor(item.estado) }]}>
                 <Text style={styles.badgeText}>{item.estado || 'Pendiente'}</Text>
               </View>
-              
+
               {user.rol === 'Soporte' && (
                 <View style={styles.supportAction}>
                   <Text style={styles.supportText}>Toca para gestionar</Text>
@@ -94,7 +94,7 @@ export default function HomeScreen({ user, navigation }) {
             </View>
           </TouchableOpacity>
         )}
-        ListEmptyComponent={<Text style={{textAlign: 'center', marginTop: 50, color: '#666'}}>No hay incidencias registradas</Text>}
+        ListEmptyComponent={<Text style={{ textAlign: 'center', marginTop: 50, color: '#666' }}>No hay incidencias registradas</Text>}
       />
 
       {user.rol !== 'Soporte' && (
@@ -111,23 +111,23 @@ export default function HomeScreen({ user, navigation }) {
             <Text style={styles.modalSubtitle}>{ticketSeleccionado?.ticket_id}</Text>
 
             {/* Opciones de los 5 estados */}
-            <TouchableOpacity style={[styles.statusBtn, {borderLeftColor: '#F59E0B'}]} onPress={() => updateStatus('Pendiente')}>
+            <TouchableOpacity style={[styles.statusBtn, { borderLeftColor: '#F59E0B' }]} onPress={() => updateStatus('Pendiente')}>
               <Text style={styles.statusBtnText}>Pendiente</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity style={[styles.statusBtn, {borderLeftColor: '#8B5CF6'}]} onPress={() => updateStatus('Asignado')}>
+
+            <TouchableOpacity style={[styles.statusBtn, { borderLeftColor: '#8B5CF6' }]} onPress={() => updateStatus('Asignado')}>
               <Text style={styles.statusBtnText}>Asignado</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity style={[styles.statusBtn, {borderLeftColor: '#3B82F6'}]} onPress={() => updateStatus('En curso')}>
+
+            <TouchableOpacity style={[styles.statusBtn, { borderLeftColor: '#3B82F6' }]} onPress={() => updateStatus('En curso')}>
               <Text style={styles.statusBtnText}>En curso</Text>
             </TouchableOpacity>
-            
-            <TouchableOpacity style={[styles.statusBtn, {borderLeftColor: '#10B981'}]} onPress={() => updateStatus('Resuelto')}>
+
+            <TouchableOpacity style={[styles.statusBtn, { borderLeftColor: '#10B981' }]} onPress={() => updateStatus('Resuelto')}>
               <Text style={styles.statusBtnText}>Resuelto</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.statusBtn, {borderLeftColor: '#4B5563'}]} onPress={() => updateStatus('Cerrado')}>
+            <TouchableOpacity style={[styles.statusBtn, { borderLeftColor: '#4B5563' }]} onPress={() => updateStatus('Cerrado')}>
               <Text style={styles.statusBtnText}>Cerrado</Text>
             </TouchableOpacity>
 
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   supportAction: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   supportText: { fontSize: 12, color: '#666', fontStyle: 'italic' },
   fab: { position: 'absolute', bottom: 20, right: 20, backgroundColor: '#007AFF', width: 60, height: 60, borderRadius: 30, justifyContent: 'center', alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 5 },
-  
+
   /* ESTILOS DEL MODAL */
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 25, paddingBottom: 40 },

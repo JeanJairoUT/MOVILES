@@ -4,25 +4,22 @@ import { Feather } from '@expo/vector-icons';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// IMPORTANTE: Agregamos "navigation" aquí para poder movernos a la pantalla de registro
 export default function LoginScreen({ setUser, navigation }) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [type, setType] = useState('Usuario');
+    const [type, setType] = useState('Usuario'); // 'Usuario', 'Soporte', 'Administrador'
 
-const handleLogin = async () => {
+    const handleLogin = async () => {
         if (!username || !password) {
             Alert.alert('Aviso', 'Por favor ingresa tu usuario y contraseña.');
             return;
         }
 
         try {
-            const userClean = username.trim();
-            const passClean = password.trim();
-
             const response = await axios.post('http://10.0.2.2:3000/api/login', {
-                username: userClean,
-                password: passClean
+                username: username.trim(),
+                password: password.trim(),
+                rolSeleccionado: type // 🚀 Mandamos el rol que seleccionó en los botones flotantes
             });
 
             if (response.data.success) {
@@ -30,85 +27,53 @@ const handleLogin = async () => {
                 setUser(response.data.user);
             }
         } catch (error) {
-            // AQUÍ ESTÁ LA CORRECCIÓN
-            if (error.response && error.response.status === 401) {
-                // Si el backend responde 401, es porque las credenciales están mal
-                Alert.alert('Aviso', 'Usuario o contraseña incorrectos');
-            } else if (error.response) {
-                // Cualquier otro error del servidor (ej. 500)
-                Alert.alert('Error del Servidor', `El backend respondió con estado: ${error.response.status}`);
-            } else if (error.request) {
-                Alert.alert('Error de Red', 'El emulador no encuentra a Node.js. ¿Sigue corriendo server.js?');
+            // Capturamos el error si los roles no coinciden (Código 403)
+            if (error.response && error.response.status === 403) {
+                Alert.alert('Permiso Denegado', error.response.data.message);
             } else {
-                Alert.alert('Error Interno de la App', error.message);
+                Alert.alert('Error', 'Usuario o contraseña incorrectos');
             }
         }
     };
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={styles.container}
-            >
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
                 <Text style={styles.mainTitle}>Reporte de Incidencias</Text>
-
-                <View style={styles.iconContainer}>
-                    <Feather name="lock" size={50} color="#000" />
-                </View>
-
+                <Feather name="lock" size={50} color="#000" style={{marginBottom: 20}} />
                 <Text style={styles.subtitle}>Iniciar Sesión</Text>
 
+                {/* Selección de ROL */}
                 <View style={styles.toggleContainer}>
-                    <TouchableOpacity
-                        style={[styles.toggleBtn, type === 'Usuario' && styles.activeToggleBtn]}
-                        onPress={() => setType('Usuario')}
-                    >
-                        <Feather name="user" size={18} color={type === 'Usuario' ? '#007AFF' : '#666'} />
-                        <Text style={[styles.toggleText, type === 'Usuario' && styles.activeToggleText]}>Usuario</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                        style={[styles.toggleBtn, type === 'Soporte' && styles.activeToggleBtn]}
-                        onPress={() => setType('Soporte')}
-                    >
-                        <Feather name="headphones" size={18} color={type === 'Soporte' ? '#000' : '#666'} />
-                        <Text style={[styles.toggleText, type === 'Soporte' && { color: '#000', fontWeight: '600' }]}>Soporte</Text>
-                    </TouchableOpacity>
+                    {['Usuario', 'Soporte', 'Administrador'].map((role) => (
+                        <TouchableOpacity
+                            key={role}
+                            style={[styles.toggleBtn, type === role && styles.activeToggleBtn]}
+                            onPress={() => setType(role)}
+                        >
+                            <Text style={type === role ? styles.activeToggleText : styles.toggleText}>{role}</Text>
+                        </TouchableOpacity>
+                    ))}
                 </View>
 
                 <View style={styles.formContainer}>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Usuario"
-                        placeholderTextColor="#999"
-                        onChangeText={(text) => setUsername(text.trim())}
-                        autoCapitalize="none"
-                    />
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Contraseña"
-                        placeholderTextColor="#999"
-                        secureTextEntry
-                        onChangeText={(text) => setPassword(text.trim())}
-                    />
+                    <TextInput style={styles.input} placeholder="Usuario" onChangeText={setUsername} autoCapitalize="none" />
+                    <TextInput style={styles.input} placeholder="Contraseña" secureTextEntry onChangeText={setPassword} />
 
                     <TouchableOpacity style={styles.loginBtn} onPress={handleLogin}>
                         <Text style={styles.loginBtnText}>Ingresar</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity>
+                    <TouchableOpacity onPress={() => navigation.navigate('Recover')}>
                         <Text style={styles.forgotText}>¿Olvidaste tu contraseña?</Text>
                     </TouchableOpacity>
 
-                    {/* NUEVO BOTÓN: Enlace al Registro */}
                     <TouchableOpacity style={{marginTop: 20}} onPress={() => navigation.navigate('UserRegistration')}>
                         <Text style={[styles.forgotText, {color: '#007AFF', fontWeight: 'bold', textAlign: 'center'}]}>
                             ¿No tienes cuenta? Regístrate aquí
                         </Text>
                     </TouchableOpacity>
                 </View>
-
             </KeyboardAvoidingView>
         </SafeAreaView>
     );
@@ -117,17 +82,16 @@ const handleLogin = async () => {
 const styles = StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
     container: { flex: 1, paddingHorizontal: 30, justifyContent: 'center', alignItems: 'center' },
-    mainTitle: { fontSize: 26, fontWeight: '700', color: '#000', marginBottom: 40, textAlign: 'center' },
-    iconContainer: { marginBottom: 20 },
-    subtitle: { fontSize: 20, fontWeight: '700', color: '#000', marginBottom: 25 },
+    mainTitle: { fontSize: 26, fontWeight: '700', marginBottom: 40 },
+    subtitle: { fontSize: 20, fontWeight: '700', marginBottom: 25 },
     toggleContainer: { flexDirection: 'row', backgroundColor: '#F5F5F5', borderRadius: 12, padding: 4, marginBottom: 30, width: '100%' },
-    toggleBtn: { flex: 1, flexDirection: 'row', paddingVertical: 12, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-    activeToggleBtn: { backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 },
-    toggleText: { marginLeft: 8, fontSize: 15, color: '#666', fontWeight: '500' },
+    toggleBtn: { flex: 1, paddingVertical: 12, alignItems: 'center', borderRadius: 10 },
+    activeToggleBtn: { backgroundColor: '#FFFFFF', elevation: 2 },
+    toggleText: { color: '#666' },
     activeToggleText: { color: '#007AFF', fontWeight: '600' },
     formContainer: { width: '100%' },
-    input: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E0E0E0', paddingVertical: 16, paddingHorizontal: 15, borderRadius: 10, marginBottom: 15, fontSize: 15, color: '#000' },
-    loginBtn: { backgroundColor: '#000000', paddingVertical: 18, borderRadius: 10, alignItems: 'center', marginTop: 5, marginBottom: 20 },
-    loginBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
-    forgotText: { textAlign: 'left', color: '#333', fontSize: 14 }
+    input: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E0E0E0', padding: 16, borderRadius: 10, marginBottom: 15 },
+    loginBtn: { backgroundColor: '#000', padding: 18, borderRadius: 10, alignItems: 'center' },
+    loginBtnText: { color: '#FFF', fontWeight: '700' },
+    forgotText: { textAlign: 'center', marginTop: 15, color: '#333' }
 });

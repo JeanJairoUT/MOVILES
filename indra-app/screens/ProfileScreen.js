@@ -189,8 +189,20 @@ export default function ProfileScreen({ user, setUser }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAFA', paddingHorizontal: 20 },
-  topBar: { alignItems: 'flex-end', marginTop: 30 },
+  // 🚀 CORRECCIÓN 1: Le damos un espacio global arriba para esquivar el reloj y la batería
+  container: { 
+    flex: 1, 
+    backgroundColor: '#FAFAFA', 
+    paddingHorizontal: 20,
+    paddingTop: 50 // 👈 Añadido para dar el aire seguro superior que le faltaba
+  },
+
+  // 🚀 CORRECCIÓN 2: Limpiamos el margen excesivo para que se acople al nuevo colchón superior
+  topBar: { 
+    alignItems: 'flex-end', 
+    marginTop: 10 // 👈 Bajado de 30 a 10 porque el contenedor ya hace el trabajo pesado
+  },
+
   editBtn: { padding: 5 },
   header: { alignItems: 'center', marginBottom: 30 },
   avatarPlaceholder: { width: 100, height: 100, backgroundColor: '#E0E0E0', borderRadius: 50, justifyContent: 'center', alignItems: 'center', marginBottom: 15, position: 'relative' },
