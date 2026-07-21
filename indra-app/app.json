@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "indra-app",
@@ -20,7 +21,15 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
+      },
+      "package": "com.jeanjairo.indraapp"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "aa3bc76f-9b35-415d-829d-7ab1df76647e"
       }
     }
   }
 }
+
+

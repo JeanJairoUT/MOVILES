@@ -12,7 +12,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
     const [imagenComentario, setImagenComentario] = useState(null);
     const [modalVisible, setModalVisible] = useState(false);
     
-    // ESTADOS PARA REASIGNACIÓN DE ADMIN
+    
     const [modalAdminVisible, setModalAdminVisible] = useState(false);
     const [soportes, setSoportes] = useState([]);
 
@@ -76,7 +76,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
         } catch (e) { Alert.alert('Error', 'No se pudo actualizar el estado'); }
     };
 
-    // Función para que el Admin asigne el ticket a un soporte de la lista
+    
     const reasignarTicket = async (soporteId, soporteName) => {
         try {
             await axios.put(`http://10.0.2.2:3000/api/admin/incidencias/${currentTicket.id}/reasignar`, {
@@ -101,7 +101,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
 
     return (
         <View style={styles.container}>
-            {/* Detalle Superior del Ticket */}
+            {}
             <View style={styles.headerCard}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={styles.title}>{currentTicket.titulo}</Text>
@@ -118,7 +118,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
                         <Text style={styles.assignedUser}>👤 {currentTicket.tecnico_asignado}</Text>
                     )}
 
-                    {/* Botón condicional: Soporte gestiona Estado | Admin gestiona Responsable */}
+                    {}
                     {user.rol === 'Soporte' && (
                         <TouchableOpacity style={styles.manageBtn} onPress={() => setModalVisible(true)}>
                             <Feather name="edit" size={14} color="#FFF" />
@@ -139,7 +139,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
                 )}
             </View>
 
-            {/* Listado de Comentarios */}
+            {}
             <FlatList
                 data={comentarios}
                 keyExtractor={(item) => item.id.toString()}
@@ -154,7 +154,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
                 ListEmptyComponent={<Text style={styles.emptyText}>No hay comentarios aún en este ticket.</Text>}
             />
 
-            {/* Input inferior para enviar mensajes */}
+            {}
             <View style={styles.inputContainer}>
                 <TouchableOpacity onPress={seleccionarImagen}>
                     <Feather name="image" size={24} color={imagenComentario ? "#10B981" : "#666"} />
@@ -170,7 +170,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
                 </TouchableOpacity>
             </View>
 
-            {/* MODAL GESTIÓN ESTADOS (SOPORTE) */}
+            {}
             <Modal visible={modalVisible} transparent={true} animationType="slide">
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
@@ -187,7 +187,7 @@ export default function TicketDetailScreen({ route, user, navigation }) {
                 </View>
             </Modal>
 
-            {/* MODAL REASIGNACIÓN (ADMINISTRADOR) */}
+            {}
             <Modal visible={modalAdminVisible} transparent={true} animationType="slide">
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>

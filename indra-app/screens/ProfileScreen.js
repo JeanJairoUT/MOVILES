@@ -11,7 +11,6 @@ export default function ProfileScreen({ user, setUser }) {
   const [phone, setPhone] = useState(user.phone);
   const [foto, setFoto] = useState(user.foto);
   
-  // ESTADOS PARA LAS CONTRASEÑAS
   const [oldPassword, setOldPassword] = useState(''); 
   const [newPassword, setNewPassword] = useState(''); 
 
@@ -41,13 +40,13 @@ export default function ProfileScreen({ user, setUser }) {
   };
 
   const handleSave = async () => {
-    // 1. Validación de campos básicos
+    
     if (!fullName || !phone) {
       Alert.alert('Aviso', 'El nombre y el teléfono no pueden estar vacíos');
       return;
     }
 
-    // 2. Validación de seguridad: Si escribe una nueva contraseña, DEBE poner la antigua
+    
     if (newPassword && !oldPassword) {
       Alert.alert('Seguridad', 'Para cambiar tu contraseña, debes ingresar tu contraseña actual.');
       return;
@@ -58,8 +57,8 @@ export default function ProfileScreen({ user, setUser }) {
         full_name: fullName,
         phone: phone,
         foto: foto,
-        oldPassword: oldPassword, // Mandamos la antigua para que el backend la verifique
-        newPassword: newPassword  // Mandamos la nueva para guardarla
+        oldPassword: oldPassword,
+        newPassword: newPassword
       });
 
       if (response.data.success) {
@@ -69,14 +68,14 @@ export default function ProfileScreen({ user, setUser }) {
         setUser(updatedUser);
         setIsEditing(false);
         
-        // Limpiamos los campos de seguridad al terminar
+        
         setOldPassword('');
         setNewPassword(''); 
         
         Alert.alert('Éxito', response.data.message);
       }
     } catch (error) {
-      // Capturamos el error 400 que manda el backend si la contraseña antigua está mal
+      
       if (error.response && error.response.status === 400) {
         Alert.alert('Error de Seguridad', error.response.data.message);
       } else {
@@ -89,8 +88,8 @@ export default function ProfileScreen({ user, setUser }) {
     setIsEditing(false);
     setOldPassword('');
     setNewPassword('');
-    setFullName(user.full_name); // Restauramos el nombre original si cancela
-    setPhone(user.phone); // Restauramos el teléfono original si cancela
+    setFullName(user.full_name);
+    setPhone(user.phone);
   };
 
   return (
@@ -142,7 +141,7 @@ export default function ProfileScreen({ user, setUser }) {
             )}
           </View>
 
-          {/* CAMPOS DE SEGURIDAD: Solo aparecen al editar */}
+          {}
           {isEditing && (
             <>
               <View style={styles.infoRow}>
@@ -189,18 +188,17 @@ export default function ProfileScreen({ user, setUser }) {
 }
 
 const styles = StyleSheet.create({
-  // 🚀 CORRECCIÓN 1: Le damos un espacio global arriba para esquivar el reloj y la batería
+  
   container: { 
     flex: 1, 
     backgroundColor: '#FAFAFA', 
     paddingHorizontal: 20,
-    paddingTop: 50 // 👈 Añadido para dar el aire seguro superior que le faltaba
+    paddingTop: 50
   },
 
-  // 🚀 CORRECCIÓN 2: Limpiamos el margen excesivo para que se acople al nuevo colchón superior
   topBar: { 
     alignItems: 'flex-end', 
-    marginTop: 10 // 👈 Bajado de 30 a 10 porque el contenedor ya hace el trabajo pesado
+    marginTop: 10
   },
 
   editBtn: { padding: 5 },

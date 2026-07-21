@@ -3,14 +3,13 @@ import { View, Text, FlatList, StyleSheet, ActivityIndicator, Alert, TouchableOp
 import { useFocusEffect } from '@react-navigation/native';
 import axios from 'axios';
 
-// 🚀 VITAL: Agregamos "{ navigation }" en los parámetros para que la pantalla pueda navegar
+
 export default function AdminTicketsScreen({ navigation }) {
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const fetchAllTickets = async () => {
-        try {
-            // Revisa que la URL sea exactamente esta
+        try {            
             const res = await axios.get('http://10.0.2.2:3000/api/admin/tickets');
             setTickets(res.data);
         } catch (e) {
@@ -55,22 +54,21 @@ export default function AdminTicketsScreen({ navigation }) {
                             <Text style={styles.ticketId}>{item.ticket_id}</Text>
                         </View>
 
-                        {/* 🚀 LÓGICA CONDICIONAL SEGÚN EL ESTADO ACTUAL DE LA INCIDENCIA */}
+                        {}
                         <View style={{ marginBottom: 8 }}>
                             {item.tecnico_asignado ? (
-                                // Si ya fue solucionado o cerrado, cambia la etiqueta dinámicamente
                                 item.estado === 'Resuelto' || item.estado === 'Cerrado' ? (
                                     <Text style={{ fontSize: 13, color: '#10B981', fontWeight: '700' }}>
                                         ✅ Resuelto por: {item.tecnico_asignado}
                                     </Text>
                                 ) : (
-                                    // Para estados intermedios como 'Asignado' o 'En curso'
+                                    
                                     <Text style={{ fontSize: 13, color: '#007AFF', fontWeight: '600' }}>
                                         👤 Asignado a: {item.tecnico_asignado}
                                     </Text>
                                 )
                             ) : (
-                                // Si la columna en MySQL es NULL (normalmente en estado 'Pendiente')
+                                
                                 <Text style={{ fontSize: 13, color: '#9CA3AF', fontWeight: '600', fontStyle: 'italic' }}>
                                     ❌ Sin asignar
                                 </Text>

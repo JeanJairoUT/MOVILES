@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export default function LoginScreen({ setUser, navigation }) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [type, setType] = useState('Usuario'); // 'Usuario', 'Soporte', 'Administrador'
+    const [type, setType] = useState('Usuario');
 
     const handleLogin = async () => {
         if (!username || !password) {
@@ -19,7 +19,7 @@ export default function LoginScreen({ setUser, navigation }) {
             const response = await axios.post('http://10.0.2.2:3000/api/login', {
                 username: username.trim(),
                 password: password.trim(),
-                rolSeleccionado: type // 🚀 Mandamos el rol que seleccionó en los botones flotantes
+                rolSeleccionado: type
             });
 
             if (response.data.success) {
@@ -27,7 +27,7 @@ export default function LoginScreen({ setUser, navigation }) {
                 setUser(response.data.user);
             }
         } catch (error) {
-            // Capturamos el error si los roles no coinciden (Código 403)
+            
             if (error.response && error.response.status === 403) {
                 Alert.alert('Permiso Denegado', error.response.data.message);
             } else {
@@ -43,7 +43,7 @@ export default function LoginScreen({ setUser, navigation }) {
                 <Feather name="lock" size={50} color="#000" style={{marginBottom: 20}} />
                 <Text style={styles.subtitle}>Iniciar Sesión</Text>
 
-                {/* Selección de ROL */}
+                {}
                 <View style={styles.toggleContainer}>
                     {['Usuario', 'Soporte', 'Administrador'].map((role) => (
                         <TouchableOpacity

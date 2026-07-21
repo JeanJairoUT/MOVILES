@@ -19,7 +19,6 @@ import TicketDetailScreen from './screens/TicketDetailScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// --- NAVEGACIÓN CON PESTAÑAS ---
 function MainTabs({ user, setUser }) {
   return (
     <Tab.Navigator
@@ -42,7 +41,7 @@ function MainTabs({ user, setUser }) {
     </Tab.Navigator>
   );
 }
-// --- NAVEGACIÓN CON PESTAÑAS EXCLUSIVA PARA ADMINISTRADORES (CORREGIDA) ---
+
 function AdminTabs({ user, setUser }) {
   return (
     <Tab.Navigator
@@ -70,7 +69,7 @@ function AdminTabs({ user, setUser }) {
       <Tab.Screen name="Gestión Usuarios">
         {(props) => <AdminUsersScreen {...props} user={user} />}
       </Tab.Screen>
-      {/* 🚀 ¡AQUÍ AGREGAMOS LA PESTAÑA DE PERFIL PARA PODER CERRAR SESIÓN! */}
+      {}
       <Tab.Screen name="Perfil">
         {(props) => <ProfileScreen {...props} user={user} setUser={setUser} />}
       </Tab.Screen>
@@ -78,12 +77,10 @@ function AdminTabs({ user, setUser }) {
   );
 }
 
-// --- NAVEGACIÓN PRINCIPAL ---
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // GESTIÓN DE SESIÓN
   useEffect(() => {
     const checkSession = async () => {
       try {
@@ -108,7 +105,7 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!user ? (
-          // Zona Pública
+
           <>
             <Stack.Screen name="Login">
               {(props) => <LoginScreen {...props} setUser={setUser} />}
@@ -118,7 +115,7 @@ export default function App() {
               component={UserRegistrationScreen}
               options={{ headerShown: true, title: 'Registro' }}
             />
-            {/* 🚀 ¡AQUÍ AGREGAMOS LA PANTALLA QUE FALTABA DECLARAR! */}
+            {}
             <Stack.Screen
               name="Recover"
               component={RecoverPasswordScreen}
@@ -126,7 +123,6 @@ export default function App() {
             />
           </>
         ) : (
-          // Zona Privada
           <>
             <Stack.Screen name="MainTabs">
               {(props) =>
@@ -140,7 +136,7 @@ export default function App() {
               {(props) => <RegisterScreen {...props} user={user} />}
             </Stack.Screen>
 
-            {/* 🚀 DEBE QUEDAR EXACTAMENTE ASÍ DECLARADA */}
+            {}
             <Stack.Screen name="TicketDetail" options={{ headerShown: true, title: 'Detalle del Ticket' }}>
               {(props) => <TicketDetailScreen {...props} user={user} />}
             </Stack.Screen>

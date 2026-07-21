@@ -1,16 +1,14 @@
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
-const bcrypt = require('bcrypt'); // Librería de encriptación integrada
+const bcrypt = require('bcrypt');
 
 const app = express();
 app.use(cors());
 
-// Aumentamos los límites de JSON para soportar las imágenes Base64 de las incidencias
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-// Conexión a la base de datos
 const db = mysql.createConnection({
     host: 'localhost',
     user: 'root',
@@ -18,11 +16,9 @@ const db = mysql.createConnection({
     database: 'indra_incidencias'
 });
 
-// 1. Endpoint: Login (Seguro con Encriptación Nativa SHA256)
 app.post('/api/login', (req, res) => {
     const { username, password, rolSeleccionado } = req.body;
 
-    // Encriptamos el password recibido en la misma consulta para compararlo con la BD
     const query = 'SELECT * FROM usuarios WHERE (username = ? OR email = ?) AND password = SHA2(?, 256)';
 
     db.query(query, [username, username, password], (err, results) => {
@@ -31,7 +27,6 @@ app.post('/api/login', (req, res) => {
         if (results.length > 0) {
             const usuarioBD = results[0];
 
-            // VALIDACIÓN DE ROL
             if (usuarioBD.rol !== rolSeleccionado) {
                 return res.status(403).json({
                     success: false,
@@ -39,7 +34,6 @@ app.post('/api/login', (req, res) => {
                 });
             }
 
-            // Quitamos la contraseña del objeto que viaja a la app por seguridad
             const { password: _, ...userWithoutPassword } = usuarioBD;
             res.json({ success: true, user: userWithoutPassword });
         } else {
@@ -48,7 +42,6 @@ app.post('/api/login', (req, res) => {
     });
 });
 
-// 2. Endpoint: Registrar Nuevo Usuario (Encriptado Nativo)
 app.post('/api/usuarios', (req, res) => {
     const { username, full_name, email, password, phone } = req.body;
 
@@ -59,7 +52,6 @@ app.post('/api/usuarios', (req, res) => {
             return res.status(400).json({ success: false, message: 'El nombre de usuario ya está en uso' });
         }
 
-        // Aplicamos SHA2(?, 256) directamente en los valores del INSERT
         db.query(
             'INSERT INTO usuarios (username, full_name, email, password, phone, rol) VALUES (?, ?, ?, SHA2(?, 256), ?, "Usuario")',
             [username, full_name, email, password, phone],
@@ -71,7 +63,6 @@ app.post('/api/usuarios', (req, res) => {
     });
 });
 
-// 3. Endpoint: Actualizar Perfil y Validar/Encriptar Contraseñas
 app.put('/api/usuarios/:id', (req, res) => {
     const { full_name, phone, foto, oldPassword, newPassword } = req.body;
     const userId = req.params.id;
@@ -83,13 +74,11 @@ app.put('/api/usuarios/:id', (req, res) => {
         const passwordEnBd = results[0].password;
 
         if (newPassword && newPassword.trim() !== '') {
-            // 🚀 Comparamos la contraseña actual escrita con el hash de la base de datos
             const match = await bcrypt.compare(oldPassword, passwordEnBd);
             if (!match) {
                 return res.status(400).json({ success: false, message: 'La contraseña actual es incorrecta' });
             }
 
-            // Encriptamos la nueva clave antes de guardar
             const hashedPassword = await bcrypt.hash(newPassword, 10);
 
             db.query(
@@ -101,7 +90,6 @@ app.put('/api/usuarios/:id', (req, res) => {
                 }
             );
         } else {
-            // Si no cambia contraseña, actualizamos datos comunes
             db.query(
                 'UPDATE usuarios SET full_name = ?, phone = ?, foto = ? WHERE id = ?',
                 [full_name, phone, foto, userId],
@@ -114,7 +102,6 @@ app.put('/api/usuarios/:id', (req, res) => {
     });
 });
 
-// 4. Endpoint: Listar Incidencias (Clientes)
 app.get('/api/incidencias/:usuario_id', (req, res) => {
     db.query('SELECT * FROM incidencias WHERE usuario_id = ? ORDER BY created_at DESC', [req.params.usuario_id], (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -122,7 +109,6 @@ app.get('/api/incidencias/:usuario_id', (req, res) => {
     });
 });
 
-// 5. Endpoint: Listar Incidencias Asignadas a un Soporte Específico
 app.get('/api/incidencias-todas', (req, res) => {
     const { tecnico_id } = req.query;
 
@@ -140,7 +126,6 @@ app.get('/api/incidencias-todas', (req, res) => {
     );
 });
 
-// Permisos en consultas complementarias
 app.get('/api/incidencias/:userId/:rol', (req, res) => {
     const { userId, rol } = req.params;
     let query = (rol === 'Administrador' || rol === 'Soporte') 
@@ -154,7 +139,6 @@ app.get('/api/incidencias/:userId/:rol', (req, res) => {
     });
 });
 
-// 6. Endpoint: Registrar nueva incidencia
 app.post('/api/incidencias', (req, res) => {
     const { titulo, descripcion, prioridad, usuario_id, imagen_inicial } = req.body;
     const ticket_id = 'TK-' + Math.floor(10000 + Math.random() * 90000);
@@ -169,7 +153,6 @@ app.post('/api/incidencias', (req, res) => {
     );
 });
 
-// Endpoint: Obtener comentarios
 app.get('/api/ticket/:id/comentarios', (req, res) => {
     const incidenciaId = req.params.id; 
     const query = `
@@ -185,7 +168,6 @@ app.get('/api/ticket/:id/comentarios', (req, res) => {
     });
 });
 
-// Endpoint: Crear comentario
 app.post('/api/comentarios', (req, res) => {
     const { incidencia_id, usuario_id, comentario, imagen } = req.body;
     db.query(
@@ -198,7 +180,6 @@ app.post('/api/comentarios', (req, res) => {
     );
 });
 
-// Unificado: Obtener TODOS los tickets de la plataforma con su Técnico Asignado (Admin)
 app.get('/api/admin/tickets', (req, res) => {
     const query = `
         SELECT i.*, u.full_name AS tecnico_asignado 
@@ -212,7 +193,6 @@ app.get('/api/admin/tickets', (req, res) => {
     });
 });
 
-// Endpoint para que el Soporte se asigne un ticket
 app.put('/api/incidencias/:id/asignar', (req, res) => {
     const { tecnico_id } = req.body;
     db.query('UPDATE incidencias SET asignado_a_id = ?, estado = "Asignado" WHERE id = ?', [tecnico_id, req.params.id], (err, result) => {
@@ -221,7 +201,6 @@ app.put('/api/incidencias/:id/asignar', (req, res) => {
     });
 });
 
-// 7. Endpoint: Cambiar el estado de un ticket e inyectar el técnico operativo
 app.post('/api/incidencias/:id/estado', (req, res) => {
     const { estado, usuario_id } = req.body; 
     const incidenciaId = req.params.id;
@@ -236,7 +215,6 @@ app.post('/api/incidencias/:id/estado', (req, res) => {
     );
 });
 
-// Endpoint: Recuperar contraseña por pregunta de seguridad (Con encriptación)
 app.post('/api/recuperar', async (req, res) => {
     const { username, respuesta, newPass } = req.body;
 
@@ -255,7 +233,6 @@ app.post('/api/recuperar', async (req, res) => {
     });
 });
 
-// Admin: Obtener todos los usuarios
 app.get('/api/admin/usuarios', (req, res) => {
     db.query('SELECT id, full_name, username, email, rol FROM usuarios', (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -263,7 +240,6 @@ app.get('/api/admin/usuarios', (req, res) => {
     });
 });
 
-// Admin: Restablecer contraseña a un valor estándar encriptado
 app.put('/api/admin/usuarios/:id/reset-password', async (req, res) => {
     const userId = req.params.id;
     const defaultPassword = 'Indra2026*';
@@ -279,7 +255,6 @@ app.put('/api/admin/usuarios/:id/reset-password', async (req, res) => {
     }
 });
 
-// Admin: Obtener la lista de soportes
 app.get('/api/admin/soportes', (req, res) => {
     db.query('SELECT id, full_name FROM usuarios WHERE rol = "Soporte"', (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -287,7 +262,6 @@ app.get('/api/admin/soportes', (req, res) => {
     });
 });
 
-// Admin: Reasignar el técnico de una incidencia
 app.put('/api/admin/incidencias/:id/reasignar', (req, res) => {
     const { nuevo_tecnico_id } = req.body;
     const incidenciaId = req.params.id;

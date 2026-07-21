@@ -7,7 +7,7 @@ import axios from 'axios';
 export default function HomeScreen({ user, navigation }) {
   const [incidencias, setIncidencias] = useState([]);
 
-  // ESTADOS PARA EL MENÚ DE SOPORTE (MODAL)
+  
   const [modalVisible, setModalVisible] = useState(false);
   const [ticketSeleccionado, setTicketSeleccionado] = useState(null);
 
@@ -16,7 +16,7 @@ export default function HomeScreen({ user, navigation }) {
       let url = `http://10.0.2.2:3000/api/incidencias/${user.id}`;
 
       if (user.rol === 'Soporte') {
-        // 🚀 Le pasamos su ID de usuario al backend para que solo devuelva SUS asignados
+        
         url = `http://10.0.2.2:3000/api/incidencias-todas?tecnico_id=${user.id}`;
       }
 
@@ -29,30 +29,29 @@ export default function HomeScreen({ user, navigation }) {
 
   useFocusEffect(useCallback(() => { fetchIncidencias(); }, []));
 
-  // Función para guardar el nuevo estado
+  
   const updateStatus = async (nuevoEstado) => {
     try {
       await axios.put(`http://10.0.2.2:3000/api/incidencias/${ticketSeleccionado.id}/estado`, { estado: nuevoEstado });
-      setModalVisible(false); // Escondemos el menú
-      fetchIncidencias(); // Recargamos la lista para ver los colores nuevos
+      setModalVisible(false);
+      fetchIncidencias();
     } catch (e) {
       Alert.alert('Error', 'No se pudo actualizar el estado');
     }
   };
 
   const handleTicketPress = (item) => {
-    // 🚀 Mandamos al usuario directo a la pantalla de detalles y le pasamos el ticket seleccionado
     navigation.navigate('TicketDetail', { ticket: item });
   };
 
-  // Colores para tus 5 estados
+  
   const getStatusColor = (estado) => {
     switch (estado) {
-      case 'Pendiente': return '#F59E0B'; // Naranja
-      case 'Asignado': return '#8B5CF6';  // Morado
-      case 'En curso': return '#3B82F6';  // Azul
-      case 'Resuelto': return '#10B981';  // Verde
-      case 'Cerrado': return '#4B5563';   // Gris Oscuro
+      case 'Pendiente': return '#F59E0B';
+      case 'Asignado': return '#8B5CF6';
+      case 'En curso': return '#3B82F6';
+      case 'Resuelto': return '#10B981';
+      case 'Cerrado': return '#4B5563';
       default: return '#F59E0B';
     }
   };
@@ -103,14 +102,14 @@ export default function HomeScreen({ user, navigation }) {
         </TouchableOpacity>
       )}
 
-      {/* --- MENÚ MODAL PARA SOPORTE (Oculto por defecto) --- */}
+      {}
       <Modal visible={modalVisible} transparent={true} animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Gestionar Ticket</Text>
             <Text style={styles.modalSubtitle}>{ticketSeleccionado?.ticket_id}</Text>
 
-            {/* Opciones de los 5 estados */}
+            {}
             <TouchableOpacity style={[styles.statusBtn, { borderLeftColor: '#F59E0B' }]} onPress={() => updateStatus('Pendiente')}>
               <Text style={styles.statusBtnText}>Pendiente</Text>
             </TouchableOpacity>
@@ -157,7 +156,6 @@ const styles = StyleSheet.create({
   supportText: { fontSize: 12, color: '#666', fontStyle: 'italic' },
   fab: { position: 'absolute', bottom: 20, right: 20, backgroundColor: '#007AFF', width: 60, height: 60, borderRadius: 30, justifyContent: 'center', alignItems: 'center', elevation: 4, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 5 },
 
-  /* ESTILOS DEL MODAL */
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: '#FFF', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 25, paddingBottom: 40 },
   modalTitle: { fontSize: 20, fontWeight: 'bold', textAlign: 'center', color: '#000' },
